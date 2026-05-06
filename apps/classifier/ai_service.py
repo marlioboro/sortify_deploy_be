@@ -37,21 +37,22 @@ LABEL_TO_CATEGORY = {
 }
 
 def get_model():
-    """Lazy load model so startup is faster."""
+    """Lazy load ONNX model so startup is faster."""
     global _model
     if _model is None:
         try:
-            import tensorflow as tf
-            model_path = settings.AI_MODEL_PATH
+            import onnxruntime as ort
+            model_dir = settings.AI_MODEL_PATH
+            model_path = os.path.join(model_dir, "model.onnx")
             if not os.path.exists(model_path):
                 raise FileNotFoundError(
-                    f"Model not found at: {model_path}\n"
-                    f"Make sure the .keras file is placed at the correct path."
+                    f"ONNX model not found at: {model_path}\n"
+                    f"Make sure model.onnx is placed in the models/ folder."
                 )
-            _model = tf.keras.models.load_model(model_path)
-            print(f"[Sortify AI] Model successfully loaded from: {model_path}")
+            _model = ort.InferenceSession(model_path)
+            print(f"[Sortify AI] ONNX model successfully loaded from: {model_path}")
         except ImportError:
-            raise ImportError("TensorFlow is not installed. Run: pip install tensorflow")
+            raise ImportError("onnxruntime is not installed. Run: pip install onnxruntime")
     return _model
 
 
@@ -69,34 +70,28 @@ def preprocess_image(image_file, target_size=(224, 224)):
 
 def classify_image(image_file):
     """
-    Classify waste image.
-    
-    Returns:
-        dict: {
-            "raw_label": "plastic",           # original label from model
-            "sortify_category": "Plastic",    # Sortify category
-            "confidence": 0.94,               # confidence score
-            "all_scores": {...}               # all labels and their scores
-        }
+    Classify waste image using ONNX runtime.
     """
-    model = get_model()
+    session = get_model()
     img_array = preprocess_image(image_file)
-    
-    predictions = model.predict(img_array, verbose=0)
-    scores = predictions[0]  # shape: (num_classes,)
-    
+
+    # Ambil nama input dari model ONNX
+    input_name = session.get_inputs()[0].name
+    predictions = session.run(None, {input_name: img_array})
+    scores = predictions[0][0]  # shape: (num_classes,)
+
     top_index = int(np.argmax(scores))
     top_label = CLASS_LABELS[top_index]
     top_confidence = float(scores[top_index])
-    
+
     all_scores = {
         CLASS_LABELS[i]: round(float(scores[i]), 4)
         for i in range(len(CLASS_LABELS))
     }
-    
+
     return {
         "raw_label": top_label,
-        "sortify_category": LABEL_TO_CATEGORY.get(top_label, "Residue"),  
+        "sortify_category": LABEL_TO_CATEGORY.get(top_label, "Residue"),
         "confidence": round(top_confidence, 4),
         "all_scores": all_scores,
     }

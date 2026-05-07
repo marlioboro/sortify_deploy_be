@@ -283,7 +283,7 @@ LOCATIONS_DATA = [
     },
     {
         "name": "TPST Bantar Gebang",
-        "facility_type": "TPST",
+        "facility_type": "TPA",
         "city": "Bekasi",
         "province": "Jawa Barat",
         "address": "RT.002/RW.005, Ciketing Udik, Kec. Bantar Gebang, Kota Bks, Jawa Barat 17153",

@@ -4,7 +4,15 @@ from rest_framework import status
 from rest_framework.parsers import MultiPartParser
 from .ai_service import classify_image
 from apps.waste.recommendation import get_recommendation
+from apps.classifier.ai_service import CLASS_LABELS, LABEL_TO_CATEGORY
 
+class CategoriesView(APIView):
+    def get(self, request):
+        categories = list(set(LABEL_TO_CATEGORY.values()))
+        return Response({
+            "success": True,
+            "categories": sorted(categories)
+        })
 
 class ClassifyView(APIView):
     parser_classes = [MultiPartParser]

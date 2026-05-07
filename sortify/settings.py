@@ -15,13 +15,6 @@ ALLOWED_HOSTS = [
     "marlioboro.pythonanywhere.com",
 ]
 
-# ========================
-# INSTALLED APPS
-# ====================
-
-# ========================
-# INSTALLED APPS
-# ========================
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
@@ -29,16 +22,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-
-    # third-party
     'corsheaders',
     'rest_framework',
-
-    # Apps kamu
-    'apps.locations',  # <-- Ini wajib ada biar error sebelumnya hilang
-    # 'apps.api',      # (uncomment ini kalau kamu punya folder apps/api)
+    'apps.classifier',   # ← TAMBAHKAN INI
+    'apps.waste',        # ← TAMBAHKAN INI
+    'apps.locations',
 ]
-
 
 # ========================
 # MIDDLEWARE
